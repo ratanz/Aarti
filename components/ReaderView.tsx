@@ -64,8 +64,7 @@ export default function ReaderView({ data }: ReaderViewProps) {
 
   return (
     <div className="relative min-h-screen pb-36">
-      {/* Background ambient lighting */}
-      <div className="ambient-glow" />
+      {/* Background ambient grid */}
       <div className="ambient-grid" />
 
       {/* Top Navigation Bar */}
