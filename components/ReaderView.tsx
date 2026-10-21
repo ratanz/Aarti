@@ -8,7 +8,6 @@ import {
   ArrowLeft,
   Check,
   Copy,
-  Sparkles,
   Search,
   X,
 } from "lucide-react";
@@ -63,7 +62,7 @@ export default function ReaderView({ data }: ReaderViewProps) {
   };
 
   return (
-    <div className="relative min-h-screen pb-36">
+    <div className="relative min-h-screen pb-32">
       {/* Background ambient grid */}
       <div className="ambient-grid" />
 
@@ -137,11 +136,6 @@ export default function ReaderView({ data }: ReaderViewProps) {
       <main className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14">
         {/* Header Title Section */}
         <div className="text-center pb-10 border-b border-black/[0.06] dark:border-white/[0.06]">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/[0.05] text-amber-800 dark:text-amber-300 text-xs font-semibold uppercase tracking-widest mb-4">
-            <Sparkles className="w-3 h-3 text-amber-600 dark:text-amber-400" />
-            <span>{data.category} • {data.readingTime}</span>
-          </div>
-
           <h1 className="font-devanagari text-3xl sm:text-4xl md:text-5xl font-bold text-amber-950 dark:text-amber-100 tracking-wide mb-3">
             {data.titleHindi}
           </h1>
@@ -293,24 +287,6 @@ export default function ReaderView({ data }: ReaderViewProps) {
             })
           )}
         </div>
-
-        {/* Benefits Section */}
-        {data.benefits && data.benefits.length > 0 && (
-          <section className="mt-14 p-6 sm:p-8 rounded-2xl glass-panel border-amber-500/20">
-            <h3 className="text-base font-bold text-amber-900 dark:text-amber-200 font-cinzel tracking-wider mb-4 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-              Spiritual Significance & Benefits
-            </h3>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 font-medium">
-              {data.benefits.map((benefit, bIdx) => (
-                <li key={bIdx} className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 shrink-0" />
-                  <span>{benefit}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
       </main>
 
       {/* Persistent Bottom Floating Dock */}

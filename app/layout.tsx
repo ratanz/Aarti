@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Cinzel, Noto_Serif_Devanagari } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import SmoothScroll from "@/components/SmoothScroll";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,8 +22,7 @@ const cinzel = Cinzel({
 
 const notoDevanagari = Noto_Serif_Devanagari({
   variable: "--font-devanagari",
-  subsets: ["devanagari", "latin"],
-  weight: ["400", "500", "600", "700"],
+  subsets: ["devanagari"],
 });
 
 export const metadata: Metadata = {
@@ -46,7 +46,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${cinzel.variable} ${notoDevanagari.variable} dark h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${cinzel.variable} ${notoDevanagari.variable} dark min-h-full antialiased`}
     >
       <head>
         <script
@@ -68,7 +68,9 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col font-sans selection:bg-amber-500/20 selection:text-amber-300">
         <ThemeProvider>
-          {children}
+          <SmoothScroll>
+            {children}
+          </SmoothScroll>
         </ThemeProvider>
       </body>
     </html>

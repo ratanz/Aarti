@@ -1,6 +1,6 @@
 import Link from "next/link";
 import FloatingDock from "@/components/FloatingDock";
-import { ScrollText, Sparkles, ArrowUpRight, Compass, Gem } from "lucide-react";
+import { ScrollText, Sparkles, ArrowUpRight, Gem } from "lucide-react";
 import { SACRED_TEXTS } from "@/data/texts";
 
 export default function Home() {
@@ -22,23 +22,12 @@ export default function Home() {
 
       {/* Main Center Content */}
       <main className="relative z-10 flex flex-col items-center justify-center text-center max-w-4xl mx-auto py-20">
-        {/* Subtle Pill Tag */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/[0.04] text-amber-800 dark:text-amber-300 text-xs font-semibold tracking-wider uppercase mb-6 backdrop-blur-sm shadow-sm">
-          <Compass className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
-          <span>Sacred Sanctuary</span>
-        </div>
-
-        {/* Big Center "Aarti" text with crisp contrast in light & dark */}
+        {/* Big Center "Shri Bhairav" title with crisp contrast in light & dark */}
         <div className="relative group cursor-default">
-          <h1 className="font-cinzel text-7xl sm:text-8xl md:text-8xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-zinc-950 via-zinc-800 to-zinc-600 dark:from-white dark:via-zinc-200 dark:to-zinc-400 select-none drop-shadow-sm dark:drop-shadow-[0_10px_35px_rgba(0,0,0,0.9)]">
+          <h1 className="font-cinzel text-7xl sm:text-8xl md:text-9xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-zinc-950 via-zinc-800 to-zinc-600 dark:from-white dark:via-zinc-200 dark:to-zinc-400 select-none drop-shadow-sm dark:drop-shadow-[0_10px_35px_rgba(0,0,0,0.9)]">
             Shri Bhairav
           </h1>
         </div>
-
-        {/* Subtitle */}
-        <p className="mt-4 text-base sm:text-lg text-zinc-600 dark:text-zinc-400 font-light max-w-md mx-auto leading-relaxed">
-          Sacred verses, chalisas, and stotras for daily meditation, protection, and inner peace.
-        </p>
 
         {/* Quick Access Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-3xl mt-12 mb-20 text-left">
@@ -55,10 +44,7 @@ export default function Home() {
             </div>
 
             <div className="mt-6">
-              <div className="text-xs uppercase tracking-widest text-amber-700 dark:text-amber-500/90 font-semibold">
-                {chalisa.versesCount}
-              </div>
-              <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-amber-700 dark:group-hover:text-amber-200 transition-colors font-cinzel mt-0.5">
+              <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-amber-700 dark:group-hover:text-amber-200 transition-colors font-cinzel">
                 {chalisa.title}
               </h2>
               <p className="text-xs text-zinc-600 dark:text-zinc-400 font-devanagari mt-1 line-clamp-1 font-medium">
@@ -80,10 +66,7 @@ export default function Home() {
             </div>
 
             <div className="mt-6">
-              <div className="text-xs uppercase tracking-widest text-amber-700 dark:text-amber-500/90 font-semibold">
-                {ashtakam.versesCount}
-              </div>
-              <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-amber-700 dark:group-hover:text-amber-200 transition-colors font-cinzel mt-0.5">
+              <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-amber-700 dark:group-hover:text-amber-200 transition-colors font-cinzel">
                 {ashtakam.title}
               </h2>
               <p className="text-xs text-zinc-600 dark:text-zinc-400 font-devanagari mt-1 line-clamp-1 font-medium">
@@ -105,10 +88,7 @@ export default function Home() {
             </div>
 
             <div className="mt-6">
-              <div className="text-xs uppercase tracking-widest text-amber-700 dark:text-amber-500/90 font-semibold">
-                {names108.versesCount}
-              </div>
-              <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-amber-700 dark:group-hover:text-amber-200 transition-colors font-cinzel mt-0.5">
+              <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-amber-700 dark:group-hover:text-amber-200 transition-colors font-cinzel">
                 108 Sacred Names
               </h2>
               <p className="text-xs text-zinc-600 dark:text-zinc-400 font-devanagari mt-1 line-clamp-1 font-medium">
