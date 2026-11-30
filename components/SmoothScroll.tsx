@@ -17,7 +17,10 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
         duration: 1.2,
         smoothWheel: true,
         wheelMultiplier: 1,
+        syncTouch: true,
+        syncTouchLerp: 0.08,
         touchMultiplier: 1.5,
+        stopInertiaOnNavigate: true,
       }}
     >
       {children}
