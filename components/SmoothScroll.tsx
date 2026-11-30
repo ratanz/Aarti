@@ -14,11 +14,11 @@ const LENIS_OPTIONS = {
   duration: 1.2,
   smoothWheel: true,
   wheelMultiplier: 1,
-  // Mobile touch smoothing: responsive drag with balanced inertial glide
+  // Mobile touch smoothing: snappy drag with silky inertial glide
   syncTouch: true,
-  syncTouchLerp: 0.07,
-  touchInertiaExponent: 1.55,
-  touchMultiplier: 1.2,
+  syncTouchLerp: 0.065,
+  touchInertiaExponent: 1.62,
+  touchMultiplier: 1.3,
   stopInertiaOnNavigate: true,
 };
 
