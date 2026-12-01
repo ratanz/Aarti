@@ -14,11 +14,9 @@ const LENIS_OPTIONS = {
   duration: 1.2,
   smoothWheel: true,
   wheelMultiplier: 1,
-  // Mobile touch smoothing: smooth drag with longer, silkier inertial glide
+  // Enable Lenis on mobile touch devices using Lenis's built-in defaults
+  // (syncTouchLerp: 0.075, touchInertiaExponent: 1.7, touchMultiplier: 1)
   syncTouch: true,
-  syncTouchLerp: 0.05,
-  touchInertiaExponent: 1.75,
-  touchMultiplier: 1.3,
   stopInertiaOnNavigate: true,
 };
 
