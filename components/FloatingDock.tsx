@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import React, { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { Home, ScrollText, Sparkles, Gem } from "lucide-react";
+import { GlassLens } from "@/components/liquid-glass";
 import ThemeToggle from "./ThemeToggle";
 
 interface DockItem {
@@ -50,60 +50,137 @@ const dockItems: DockItem[] = [
   },
 ];
 
+interface TooltipState {
+  item: DockItem;
+  centerX: number;
+}
+
 export default function FloatingDock() {
   const pathname = usePathname();
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const router = useRouter();
+  const dockRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [pendingTarget, setPendingTarget] = useState<{ from: string; to: string } | null>(null);
+  const [tooltip, setTooltip] = useState<TooltipState | null>(null);
+
+  useEffect(() => {
+    dockItems.forEach((item) => {
+      router.prefetch(item.href);
+    });
+  }, [router]);
+
+  const activeHref = pendingTarget && pendingTarget.from === pathname ? pendingTarget.to : pathname;
+  const currentTab = dockItems.some((item) => item.href === activeHref) ? activeHref : null;
+
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let nextIndex: number | null = null;
+    if (e.key === "ArrowRight") {
+      nextIndex = (index + 1) % dockItems.length;
+    } else if (e.key === "ArrowLeft") {
+      nextIndex = (index - 1 + dockItems.length) % dockItems.length;
+    } else if (e.key === "Home") {
+      nextIndex = 0;
+    } else if (e.key === "End") {
+      nextIndex = dockItems.length - 1;
+    }
+
+    if (nextIndex === null) return;
+    e.preventDefault();
+    const nextItem = dockItems[nextIndex];
+    setTooltip(null);
+    setPendingTarget({ from: pathname, to: nextItem.href });
+    tabRefs.current[nextIndex]?.focus();
+    router.push(nextItem.href);
+  };
 
   return (
-    <nav 
+    <nav
       aria-label="Sacred Navigation Dock"
       className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[95vw]"
     >
-      <div className="glass-dock rounded-full p-1.5 sm:p-2 flex items-center gap-1 sm:gap-1.5 shadow-2xl transition-all duration-300">
-        {dockItems.map((item) => {
-          const isActive = pathname === item.href;
-          const isHovered = hoveredId === item.id;
+      <div
+        ref={dockRef}
+        className="relative glass-dock rounded-full p-1.5 sm:p-2 flex items-center gap-1 sm:gap-1.5 shadow-2xl"
+      >
+        {/* Tooltip rendered outside role="tablist" so GlassLens never snapshots it */}
+        {tooltip && (
+          <div
+            style={{ left: tooltip.centerX }}
+            className="absolute -top-14 -translate-x-1/2 px-3 py-1.5 rounded-xl bg-zinc-900/95 text-zinc-100 text-xs shadow-xl backdrop-blur-md whitespace-nowrap pointer-events-none flex flex-col items-center animate-in fade-in zoom-in-95 duration-150 z-50 border border-amber-500/20"
+          >
+            <div className="font-medium text-amber-300">{tooltip.item.name}</div>
+            <div className="text-[10px] text-zinc-400 font-devanagari">
+              {tooltip.item.nameHindi} • {tooltip.item.badge}
+            </div>
+            <div className="w-2 h-2 bg-zinc-900/95 rotate-45 absolute -bottom-1 border-r border-b border-amber-500/20" />
+          </div>
+        )}
 
-          return (
-            <div key={item.id} className="relative flex items-center justify-center">
-              {/* Tooltip */}
-              {isHovered && (
-                <div className="absolute -top-14 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-xl bg-zinc-900/95 dark:bg-zinc-900/95 text-zinc-100 text-xs shadow-xl backdrop-blur-md whitespace-nowrap pointer-events-none flex flex-col items-center animate-in fade-in zoom-in-95 duration-150 z-50 border border-amber-500/20">
-                  <div className="font-medium text-amber-300">{item.name}</div>
-                  <div className="text-[10px] text-zinc-400 font-devanagari">{item.nameHindi} • {item.badge}</div>
-                  <div className="w-2 h-2 bg-zinc-900/95 rotate-45 absolute -bottom-1 border-r border-b border-amber-500/20" />
-                </div>
-              )}
+        <div
+          role="tablist"
+          aria-label="Sacred Navigation"
+          data-glass-host=""
+          className="relative isolate flex items-center gap-1 sm:gap-1.5 rounded-full"
+        >
+          <GlassLens value={currentTab} />
+          {dockItems.map((item, index) => {
+            const isActive = currentTab === item.href;
 
-              {/* Dock Button Link */}
-              <Link
-                href={item.href}
-                onMouseEnter={() => setHoveredId(item.id)}
-                onMouseLeave={() => setHoveredId(null)}
+            return (
+              <button
+                key={item.id}
+                type="button"
+                ref={(el) => {
+                  tabRefs.current[index] = el;
+                }}
+                role="tab"
+                aria-selected={isActive}
                 aria-label={`${item.name} - ${item.nameHindi}`}
-                className={`group relative flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full transition-all duration-300 ease-out select-none ${
+                draggable={false}
+                onDragStart={(e) => e.preventDefault()}
+                onClick={() => {
+                  setTooltip(null);
+                  if (activeHref === item.href) return;
+                  setPendingTarget({ from: pathname, to: item.href });
+                  router.push(item.href);
+                }}
+                onPointerDown={() => setTooltip(null)}
+                onKeyDown={(e) => handleTabKeyDown(e, index)}
+                onMouseEnter={(e) => {
+                  if (e.buttons !== 0) return;
+                  const dockRect = dockRef.current?.getBoundingClientRect();
+                  const itemRect = e.currentTarget.getBoundingClientRect();
+                  if (dockRect) {
+                    setTooltip({
+                      item,
+                      centerX: itemRect.left - dockRect.left + itemRect.width / 2,
+                    });
+                  }
+                }}
+                onMouseLeave={() => setTooltip(null)}
+                className={`relative flex items-center justify-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-amber-500/70 transition-colors duration-200 [[data-glass-moving]_&]:transition-none ${
                   isActive
-                    ? "bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-200 border border-amber-500/30 shadow-[0_0_15px_rgba(245,158,11,0.15)]"
-                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] border border-transparent"
+                    ? "text-amber-900 dark:text-amber-300 [[data-glass-traveling]_&]:text-zinc-600 dark:[[data-glass-traveling]_&]:text-zinc-400"
+                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100"
                 }`}
               >
-                <span className={`transition-transform duration-300 group-hover:scale-110 ${
-                  isActive ? "text-amber-600 dark:text-amber-400" : "text-zinc-500 dark:text-zinc-400 group-hover:text-amber-600 dark:group-hover:text-amber-300"
-                }`}>
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    data-glass-highlight=""
+                    className="absolute inset-0 rounded-full bg-[#fde6bd] dark:bg-[#3b2911] border border-amber-500/35 shadow-[0_0_15px_rgba(245,158,11,0.15)] [[data-glass-moving]_&]:opacity-0"
+                  />
+                )}
+                <span className="relative z-20 flex items-center justify-center shrink-0">
                   {item.icon}
                 </span>
-
-                <span className="text-xs sm:text-sm font-medium tracking-wide hidden md:inline-block">
+                <span className="relative z-20 text-xs sm:text-sm font-medium tracking-wide whitespace-nowrap hidden md:inline-block">
                   {item.name}
                 </span>
-
-                {isActive && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shadow-[0_0_6px_#f59e0b] animate-pulse" />
-                )}
-              </Link>
-            </div>
-          );
-        })}
+              </button>
+            );
+          })}
+        </div>
 
         {/* Divider */}
         <div className="h-5 w-[1px] bg-black/10 dark:bg-white/10 mx-0.5" />

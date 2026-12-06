@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Cinzel, Noto_Serif_Devanagari } from "next/font/goog
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import SmoothScroll from "@/components/SmoothScroll";
+import FloatingDock from "@/components/FloatingDock";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -70,6 +71,7 @@ export default function RootLayout({
         <ThemeProvider>
           <SmoothScroll>
             {children}
+            <FloatingDock />
           </SmoothScroll>
         </ThemeProvider>
       </body>

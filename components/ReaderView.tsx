@@ -3,7 +3,7 @@
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { SacredText } from "@/data/texts";
-import FloatingDock from "@/components/FloatingDock";
+import { GlassTabs } from "@/components/liquid-glass";
 import {
   ArrowLeft,
   Check,
@@ -80,35 +80,19 @@ export default function ReaderView({ data }: ReaderViewProps) {
           {/* Quick Reader Controls */}
           <div className="flex items-center gap-2 sm:gap-3">
             {/* Font size toggles */}
-            <div className="flex items-center bg-white dark:bg-zinc-900/90 border border-black/10 dark:border-white/10 rounded-full p-1 text-xs shadow-sm">
-              <button
-                onClick={() => setFontSize("sm")}
-                className={`px-2.5 py-1 rounded-full transition-all ${
-                  fontSize === "sm" ? "bg-amber-500/20 text-amber-900 dark:text-amber-300 font-bold" : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-200"
-                }`}
-                title="Small text"
-              >
-                A-
-              </button>
-              <button
-                onClick={() => setFontSize("md")}
-                className={`px-2.5 py-1 rounded-full transition-all ${
-                  fontSize === "md" ? "bg-amber-500/20 text-amber-900 dark:text-amber-300 font-bold" : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-200"
-                }`}
-                title="Medium text"
-              >
-                A
-              </button>
-              <button
-                onClick={() => setFontSize("lg")}
-                className={`px-2.5 py-1 rounded-full transition-all ${
-                  fontSize === "lg" ? "bg-amber-500/20 text-amber-900 dark:text-amber-300 font-bold" : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-200"
-                }`}
-                title="Large text"
-              >
-                A+
-              </button>
-            </div>
+            <GlassTabs<"sm" | "md" | "lg" | "xl">
+              aria-label="Text size"
+              size="sm"
+              value={fontSize}
+              onValueChange={setFontSize}
+              highlightClassName="bg-[#fde6bd] dark:bg-[#3b2911]"
+              className="border border-black/10 dark:border-white/10 shadow-sm"
+              options={[
+                { value: "sm", label: "A-", "aria-label": "Small text" },
+                { value: "md", label: "A", "aria-label": "Medium text" },
+                { value: "lg", label: "A+", "aria-label": "Large text" },
+              ]}
+            />
 
             {/* Copy Full Text */}
             <button
@@ -288,9 +272,6 @@ export default function ReaderView({ data }: ReaderViewProps) {
           )}
         </div>
       </main>
-
-      {/* Persistent Bottom Floating Dock */}
-      <FloatingDock />
     </div>
   );
 }

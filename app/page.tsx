@@ -1,5 +1,4 @@
 import Link from "next/link";
-import FloatingDock from "@/components/FloatingDock";
 import { ScrollText, Sparkles, ArrowUpRight, Gem } from "lucide-react";
 import { SACRED_TEXTS } from "@/data/texts";
 
@@ -98,9 +97,6 @@ export default function Home() {
           </Link>
         </div>
       </main>
-
-      {/* Floating Bottom Dock (Theme Switch is inside here only) */}
-      <FloatingDock />
     </div>
   );
 }
