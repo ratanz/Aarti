@@ -4,6 +4,7 @@ import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { SacredText } from "@/data/texts";
 import { GlassLayer, GlassSwap, GlassTabs, type GlassOptics } from "@/components/liquid-glass";
+import { useScrollMessageEffect } from "@/components/useScrollMessageEffect";
 import {
   ArrowLeft,
   Check,
@@ -59,6 +60,8 @@ export default function ReaderView({ data }: ReaderViewProps) {
       return matchLines || matchTrans || matchMeaning || matchNumber;
     });
   }, [data.verses, searchQuery]);
+
+  const setCardRef = useScrollMessageEffect(filteredVerses.length);
 
   const copyVerse = (text: string, index: number) => {
     navigator.clipboard.writeText(text);
@@ -240,7 +243,8 @@ export default function ReaderView({ data }: ReaderViewProps) {
               return (
                 <article
                   key={index}
-                  className="group relative p-5 sm:p-7 rounded-2xl glass-panel transition-all duration-300 hover:border-amber-500/30"
+                  ref={setCardRef(index)}
+                  className="group relative p-5 sm:p-7 rounded-2xl glass-panel transition-[background-color,border-color,box-shadow]! duration-300 hover:border-amber-500/30 will-change-transform"
                 >
                   {/* Verse Header Badge / Type */}
                   <div className="flex items-center justify-between mb-3">
