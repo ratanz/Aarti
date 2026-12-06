@@ -62,10 +62,13 @@ export function useScrollMessageEffect(itemCount: number) {
         state.targetVel = 0;
       }
 
-      const springMoving = stepSpring(state.velSpring, state.targetVel, 14.5, 0.38, dt);
-      const velNorm = clamp(state.velSpring.x / 420, -1.75, 1.75);
+      const springMoving = stepSpring(state.velSpring, state.targetVel, 17.5, 0.58, dt);
+      const velNorm = clamp(state.velSpring.x / 950, -1.1, 1.1);
       const vh = window.innerHeight || 800;
+      const vw = window.innerWidth || 1024;
+      const isMobile = vw < 640;
       const halfVh = vh * 0.5;
+      const mobileFactor = isMobile ? 0.65 : 1;
 
       for (let i = 0; i < cardsRef.current.length; i++) {
         const el = cardsRef.current[i];
@@ -73,27 +76,28 @@ export function useScrollMessageEffect(itemCount: number) {
 
         const rect = el.getBoundingClientRect();
         // Skip far off-screen cards and clear any leftover transform
-        if (rect.bottom < -220 || rect.top > vh + 220) {
+        if (rect.bottom < -160 || rect.top > vh + 160) {
           if (el.style.transform) el.style.transform = "";
           if (el.style.opacity) el.style.opacity = "";
           continue;
         }
 
         const centerY = rect.top + rect.height * 0.5;
-        const norm = clamp((centerY - halfVh) / halfVh, -1.25, 1.25);
+        const norm = clamp((centerY - halfVh) / halfVh, -1.15, 1.15);
 
-        // Elastic iMessage bubble separation along scroll direction
-        const elasticY = velNorm * (18 + norm * 13);
+        // Subtle elastic iMessage bubble separation along scroll direction
+        const elasticY = velNorm * (7 + norm * 4.5) * mobileFactor;
 
-        // Smooth entrance/exit scale & rise near top and bottom viewport edges
-        const bottomEdge = clamp((rect.top - vh * 0.76) / (vh * 0.25), 0, 1);
-        const topEdge = clamp((vh * 0.16 - rect.bottom) / (vh * 0.22), 0, 1);
+        // Minimal entrance/exit scale & rise near top and bottom viewport edges
+        const bottomEdge = clamp((rect.top - vh * 0.85) / (vh * 0.18), 0, 1);
+        const topEdge = clamp((vh * 0.13 - rect.bottom) / (vh * 0.18), 0, 1);
         const edge = Math.max(bottomEdge, topEdge);
 
-        const liftY = bottomEdge * 26 - topEdge * 14;
-        const totalY = clamp(elasticY + liftY, -44, 44);
-        const scale = 1 - edge * 0.075;
-        const opacity = 1 - edge * 0.55;
+        const liftY = (bottomEdge * 9 - topEdge * 5) * mobileFactor;
+        const maxShift = isMobile ? 10 : 16;
+        const totalY = clamp(elasticY + liftY, -maxShift, maxShift);
+        const scale = 1 - edge * (isMobile ? 0.018 : 0.025);
+        const opacity = 1 - edge * (isMobile ? 0.22 : 0.3);
 
         if (Math.abs(totalY) < 0.06 && Math.abs(scale - 1) < 0.0005) {
           if (el.style.transform) el.style.transform = "";
@@ -129,7 +133,7 @@ export function useScrollMessageEffect(itemCount: number) {
       const state = stateRef.current;
       if (state.reducedMotion) return;
       const now = performance.now();
-      state.targetVel = clamp(lenis.velocity * 60, -1600, 1600);
+      state.targetVel = clamp(lenis.velocity * 60, -1100, 1100);
       state.lastVelTime = now;
       state.lastScrollY = window.scrollY;
       scheduleFrame();
@@ -168,7 +172,7 @@ export function useScrollMessageEffect(itemCount: number) {
       state.lastScrollY = y;
       // Only use native delta when Lenis hasn't just supplied velocity (e.g., mobile syncTouch: false)
       if (Math.abs(delta) > 0.2 && now - state.lastVelTime > 8) {
-        state.targetVel = clamp(delta / dt, -1600, 1600);
+        state.targetVel = clamp(delta / dt, -1100, 1100);
         state.lastVelTime = now;
       }
       scheduleFrame();
