@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { ScrollText, Sparkles, ArrowUpRight, Gem } from "lucide-react";
 import { SACRED_TEXTS } from "@/data/texts";
+import LiquidCard from "@/components/LiquidCard";
 
 export default function Home() {
   const chalisa = SACRED_TEXTS["bhairav-chalisa"];
@@ -31,9 +31,9 @@ export default function Home() {
         {/* Quick Access Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-3xl mt-12 mb-20 text-left">
           {/* Bhairav Chalisa Quick Card */}
-          <Link
+          <LiquidCard
             href="/bhairav-chalisa"
-            className="group relative p-5 rounded-2xl glass-panel glass-panel-hover flex flex-col justify-between overflow-hidden"
+            className="group h-full p-5 rounded-2xl glass-panel glass-panel-hover flex flex-col justify-between overflow-visible"
           >
             <div className="flex items-start justify-between">
               <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 text-amber-700 dark:text-amber-400 group-hover:scale-110 transition-all duration-300">
@@ -50,12 +50,12 @@ export default function Home() {
                 {chalisa.titleHindi}
               </p>
             </div>
-          </Link>
+          </LiquidCard>
 
           {/* Bhairav Ashtakam Quick Card */}
-          <Link
+          <LiquidCard
             href="/bhairav-ashtakam"
-            className="group relative p-5 rounded-2xl glass-panel glass-panel-hover flex flex-col justify-between overflow-hidden"
+            className="group h-full p-5 rounded-2xl glass-panel glass-panel-hover flex flex-col justify-between overflow-visible"
           >
             <div className="flex items-start justify-between">
               <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 text-amber-700 dark:text-amber-400 group-hover:scale-110 transition-all duration-300">
@@ -72,12 +72,12 @@ export default function Home() {
                 {ashtakam.titleHindi}
               </p>
             </div>
-          </Link>
+          </LiquidCard>
 
           {/* 108 Names Quick Card */}
-          <Link
+          <LiquidCard
             href="/bhairav-108-names"
-            className="group relative p-5 rounded-2xl glass-panel glass-panel-hover flex flex-col justify-between overflow-hidden"
+            className="group h-full p-5 rounded-2xl glass-panel glass-panel-hover flex flex-col justify-between overflow-visible"
           >
             <div className="flex items-start justify-between">
               <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 text-amber-700 dark:text-amber-400 group-hover:scale-110 transition-all duration-300">
@@ -94,7 +94,7 @@ export default function Home() {
                 {names108.titleHindi}
               </p>
             </div>
-          </Link>
+          </LiquidCard>
         </div>
       </main>
     </div>

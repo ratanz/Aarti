@@ -3,7 +3,7 @@
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { SacredText } from "@/data/texts";
-import { GlassTabs } from "@/components/liquid-glass";
+import { GlassLayer, GlassSwap, GlassTabs, type GlassOptics } from "@/components/liquid-glass";
 import {
   ArrowLeft,
   Check,
@@ -16,10 +16,23 @@ interface ReaderViewProps {
   data: SacredText;
 }
 
+const PILL_GLASS_OPTICS: GlassOptics = {
+  bevel: 0.25,
+  rim: 0.12,
+  rimWidth: 0.4,
+  fresnel: 0.12,
+  inner: 0.1,
+  reflection: 0.15,
+  caustic: 0,
+  light: 0.2,
+  shadow: 0.2,
+  shadowFlush: true,
+};
+
 export default function ReaderView({ data }: ReaderViewProps) {
   const [fontSize, setFontSize] = useState<"sm" | "md" | "lg" | "xl">("md");
-  const [showTransliteration, setShowTransliteration] = useState(true);
-  const [showMeaning, setShowMeaning] = useState(true);
+  const [showTransliteration, setShowTransliteration] = useState(false);
+  const [showMeaning, setShowMeaning] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [isCopiedAll, setIsCopiedAll] = useState(false);
@@ -86,7 +99,7 @@ export default function ReaderView({ data }: ReaderViewProps) {
               value={fontSize}
               onValueChange={setFontSize}
               highlightClassName="bg-[#fde6bd] dark:bg-[#3b2911]"
-              className="border border-black/10 dark:border-white/10 shadow-sm"
+              className="bg-white! dark:bg-[#111118]! border border-black/10 dark:border-white/10 shadow-sm"
               options={[
                 { value: "sm", label: "A-", "aria-label": "Small text" },
                 { value: "md", label: "A", "aria-label": "Medium text" },
@@ -96,21 +109,28 @@ export default function ReaderView({ data }: ReaderViewProps) {
 
             {/* Copy Full Text */}
             <button
+              type="button"
+              data-glass-host=""
               onClick={copyFullText}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-zinc-900/90 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-black/10 dark:border-white/10 text-xs font-medium text-zinc-800 dark:text-zinc-300 hover:text-amber-800 dark:hover:text-amber-200 transition-colors shadow-sm"
+              className="relative flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white dark:bg-[#111118] border border-black/10 dark:border-white/10 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:text-amber-800 dark:hover:text-amber-200 cursor-pointer select-none shadow-sm"
               title="Copy Complete Text"
             >
-              {isCopiedAll ? (
-                <>
+              <GlassLayer
+                material="tinted"
+                swell={true}
+                pull={true}
+                optics={PILL_GLASS_OPTICS}
+              />
+              <GlassSwap>
+                {isCopiedAll ? (
                   <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  <span className="text-emerald-700 dark:text-emerald-300 hidden sm:inline">Copied</span>
-                </>
-              ) : (
-                <>
+                ) : (
                   <Copy className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Copy All</span>
-                </>
-              )}
+                )}
+              </GlassSwap>
+              <span className={`hidden sm:inline ${isCopiedAll ? "text-emerald-700 dark:text-emerald-300" : ""}`}>
+                <GlassSwap>{isCopiedAll ? "Copied" : "Copy All"}</GlassSwap>
+              </span>
             </button>
           </div>
         </div>
@@ -134,27 +154,40 @@ export default function ReaderView({ data }: ReaderViewProps) {
 
           {/* Toggle Switches for Transliteration and Meaning */}
           <div className="flex flex-wrap items-center justify-center gap-3 mt-6">
-            <button
-              onClick={() => setShowTransliteration(!showTransliteration)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 ${
-                showTransliteration
-                  ? "bg-amber-500/15 dark:bg-amber-500/10 border-amber-500/40 text-amber-900 dark:text-amber-300"
-                  : "bg-white dark:bg-zinc-900/50 border-black/10 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 shadow-sm"
-              }`}
-            >
-              English Transliteration: {showTransliteration ? "ON" : "OFF"}
-            </button>
-
-            <button
-              onClick={() => setShowMeaning(!showMeaning)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 ${
-                showMeaning
-                  ? "bg-amber-500/15 dark:bg-amber-500/10 border-amber-500/40 text-amber-900 dark:text-amber-300"
-                  : "bg-white dark:bg-zinc-900/50 border-black/10 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 shadow-sm"
-              }`}
-            >
-              English Meaning: {showMeaning ? "ON" : "OFF"}
-            </button>
+            {[
+              {
+                label: "English Transliteration",
+                active: showTransliteration,
+                toggle: () => setShowTransliteration((v) => !v),
+              },
+              {
+                label: "English Meaning",
+                active: showMeaning,
+                toggle: () => setShowMeaning((v) => !v),
+              },
+            ].map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                data-glass-host=""
+                aria-pressed={item.active}
+                onClick={item.toggle}
+                className={`relative inline-flex items-center gap-1 h-8 px-3.5 rounded-full text-xs font-semibold border cursor-pointer select-none shadow-sm ${
+                  item.active
+                    ? "bg-amber-500/15 dark:bg-amber-500/10 border-amber-600/35 dark:border-amber-500/35 text-amber-900 dark:text-amber-300"
+                    : "bg-white dark:bg-[#111118] border-black/10 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
+                }`}
+              >
+                <GlassLayer
+                  material="tinted"
+                  swell={true}
+                  pull={true}
+                  optics={PILL_GLASS_OPTICS}
+                />
+                <span>{item.label}:</span>
+                <GlassSwap>{item.active ? "ON" : "OFF"}</GlassSwap>
+              </button>
+            ))}
           </div>
 
           {/* Quick Search for 108 Names / Large collections */}
