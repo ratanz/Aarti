@@ -22,7 +22,7 @@ const dockItems: DockItem[] = [
     nameHindi: "आरती",
     href: "/",
     badge: "Sanctuary",
-    icon: <Home className="w-5 h-5" />,
+    icon: <Home className="w-6 h-6 sm:w-5 sm:h-5" />,
   },
   {
     id: "bhairav-chalisa",
@@ -30,7 +30,7 @@ const dockItems: DockItem[] = [
     nameHindi: "श्री भैरव चालीसा",
     href: "/bhairav-chalisa",
     badge: "36 Verses",
-    icon: <ScrollText className="w-5 h-5" />,
+    icon: <ScrollText className="w-6 h-6 sm:w-5 sm:h-5" />,
   },
   {
     id: "bhairav-ashtakam",
@@ -38,7 +38,7 @@ const dockItems: DockItem[] = [
     nameHindi: "कालभैरवाष्टकम्",
     href: "/bhairav-ashtakam",
     badge: "8 Stotras",
-    icon: <Sparkles className="w-5 h-5" />,
+    icon: <Sparkles className="w-6 h-6 sm:w-5 sm:h-5" />,
   },
   {
     id: "bhairav-108-names",
@@ -46,7 +46,7 @@ const dockItems: DockItem[] = [
     nameHindi: "१०८ नामावली",
     href: "/bhairav-108-names",
     badge: "108 Mantras",
-    icon: <Gem className="w-5 h-5" />,
+    icon: <Gem className="w-6 h-6 sm:w-5 sm:h-5" />,
   },
 ];
 
@@ -100,7 +100,7 @@ export default function FloatingDock() {
     >
       <div
         ref={dockRef}
-        className="relative glass-dock rounded-full p-1.5 sm:p-2 flex items-center gap-1 sm:gap-1.5 shadow-2xl"
+        className="relative glass-dock rounded-full p-2 flex items-center gap-1.5 shadow-2xl"
       >
         {/* Tooltip rendered outside role="tablist" so GlassLens never snapshots it */}
         {tooltip && (
@@ -120,7 +120,7 @@ export default function FloatingDock() {
           role="tablist"
           aria-label="Sacred Navigation"
           data-glass-host=""
-          className="relative isolate flex items-center gap-1 sm:gap-1.5 rounded-full"
+          className="relative isolate flex items-center gap-1.5 rounded-full"
         >
           <GlassLens value={currentTab} />
           {dockItems.map((item, index) => {
@@ -158,7 +158,7 @@ export default function FloatingDock() {
                   }
                 }}
                 onMouseLeave={() => setTooltip(null)}
-                className={`relative flex items-center justify-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-amber-500/70 transition-colors duration-200 [[data-glass-moving]_&]:transition-none ${
+                className={`relative flex items-center justify-center gap-2 px-4 py-3 sm:py-2.5 rounded-full cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-amber-500/70 transition-colors duration-200 [[data-glass-moving]_&]:transition-none ${
                   isActive
                     ? "text-amber-900 dark:text-amber-300 [[data-glass-traveling]_&]:text-zinc-600 dark:[[data-glass-traveling]_&]:text-zinc-400"
                     : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100"
@@ -183,7 +183,7 @@ export default function FloatingDock() {
         </div>
 
         {/* Divider */}
-        <div className="h-5 w-[1px] bg-black/10 dark:bg-white/10 mx-0.5" />
+        <div className="h-7 sm:h-5 w-[1px] bg-black/10 dark:bg-white/10 mx-0.5 sm:mx-1" />
 
         {/* Theme Toggle Button */}
         <ThemeToggle />

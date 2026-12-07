@@ -244,7 +244,7 @@ export default function ReaderView({ data }: ReaderViewProps) {
                 <article
                   key={index}
                   ref={setCardRef(index)}
-                  className="group relative p-5 sm:p-7 rounded-2xl glass-panel transition-[background-color,border-color,box-shadow]! duration-300 hover:border-amber-500/30 will-change-transform"
+                  className="group relative p-5 sm:p-7 rounded-2xl glass-panel transition-[background-color,border-color,box-shadow]! duration-300 hover:border-amber-500/30"
                 >
                   {/* Verse Header Badge / Type */}
                   <div className="flex items-center justify-between mb-3">
