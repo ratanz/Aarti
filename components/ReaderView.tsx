@@ -4,7 +4,7 @@ import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { SacredText } from "@/data/texts";
 import { GlassLayer, GlassSwap, GlassTabs, type GlassOptics } from "@/components/liquid-glass";
-import { useScrollMessageEffect } from "@/components/useScrollMessageEffect";
+import { IMessageBubble, IMessageScrollFeed } from "@/components/IMessageScrollFeed";
 import {
   ArrowLeft,
   Check,
@@ -60,8 +60,6 @@ export default function ReaderView({ data }: ReaderViewProps) {
       return matchLines || matchTrans || matchMeaning || matchNumber;
     });
   }, [data.verses, searchQuery]);
-
-  const setCardRef = useScrollMessageEffect(filteredVerses.length);
 
   const copyVerse = (text: string, index: number) => {
     navigator.clipboard.writeText(text);
@@ -224,7 +222,10 @@ export default function ReaderView({ data }: ReaderViewProps) {
         </div>
 
         {/* Verses List */}
-        <div className="mt-10 space-y-6 sm:space-y-8">
+        <IMessageScrollFeed
+          layoutKey={`${fontSize}-${showTransliteration}-${showMeaning}-${filteredVerses.length}`}
+          className="mt-10 space-y-6 sm:space-y-8"
+        >
           {filteredVerses.length === 0 ? (
             <div className="text-center py-16 glass-panel rounded-2xl">
               <p className="text-zinc-700 dark:text-zinc-400 text-sm font-medium">No names found matching "{searchQuery}".</p>
@@ -241,11 +242,10 @@ export default function ReaderView({ data }: ReaderViewProps) {
               const actualNumber = verse.number || index + 1;
 
               return (
-                <article
-                  key={index}
-                  ref={setCardRef(index)}
-                  className="group relative p-5 sm:p-7 rounded-2xl glass-panel transition-[background-color,border-color,box-shadow]! duration-300 hover:border-amber-500/30"
-                >
+                <IMessageBubble key={index}>
+                  <article
+                    className="group relative p-5 sm:p-7 rounded-2xl glass-panel transition-[background-color,border-color,box-shadow]! duration-300 hover:border-amber-500/30"
+                  >
                   {/* Verse Header Badge / Type */}
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-xs uppercase font-mono tracking-wider text-amber-700 dark:text-amber-400 font-semibold flex items-center gap-1.5">
@@ -303,11 +303,12 @@ export default function ReaderView({ data }: ReaderViewProps) {
                       </p>
                     </div>
                   )}
-                </article>
+                  </article>
+                </IMessageBubble>
               );
             })
           )}
-        </div>
+        </IMessageScrollFeed>
       </main>
     </div>
   );
