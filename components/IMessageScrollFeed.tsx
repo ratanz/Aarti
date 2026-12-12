@@ -8,6 +8,7 @@ import React, {
   useLayoutEffect,
   useMemo,
   useRef,
+  useSyncExternalStore,
 } from 'react';
 import type Lenis from 'lenis';
 
@@ -28,7 +29,24 @@ interface BubbleNode {
 }
 
 interface IMessageScrollContextValue {
+  enabled: boolean;
   registerBubble: (el: HTMLElement) => () => void;
+}
+
+const MOBILE_MEDIA_QUERY = '(max-width: 767px), ((hover: none) and (pointer: coarse))';
+
+function subscribeMobileQuery(onChange: () => void) {
+  const mq = window.matchMedia(MOBILE_MEDIA_QUERY);
+  mq.addEventListener('change', onChange);
+  return () => mq.removeEventListener('change', onChange);
+}
+
+function getMobileSnapshot() {
+  return window.matchMedia(MOBILE_MEDIA_QUERY).matches;
+}
+
+function getMobileServerSnapshot() {
+  return false;
 }
 
 const IMessageScrollContext = createContext<IMessageScrollContextValue | null>(
@@ -89,6 +107,12 @@ export function IMessageScrollFeed({
   layoutKey,
   paused = false,
 }: IMessageScrollFeedProps) {
+  const isMobileDevice = useSyncExternalStore(
+    subscribeMobileQuery,
+    getMobileSnapshot,
+    getMobileServerSnapshot
+  );
+  const enabled = !isMobileDevice;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const bubblesRef = useRef<BubbleNode[]>([]);
   const nextIdRef = useRef(1);
@@ -126,24 +150,34 @@ export function IMessageScrollFeed({
     needsMeasureRef.current = true;
 
     return () => {
-      node.el.style.transform = 'translate3d(0, 0, 0)';
+      node.el.style.transform = '';
       bubblesRef.current = bubblesRef.current.filter((b) => b.id !== node.id);
     };
   }, []);
 
   const contextValue = useMemo(
-    () => ({ registerBubble }),
-    [registerBubble]
+    () => ({ enabled, registerBubble }),
+    [enabled, registerBubble]
   );
 
-  // Re-measure whenever layoutKey (such as fontSize) changes
+  // Re-measure whenever layoutKey (such as fontSize) changes on desktop
   useIsomorphicLayoutEffect(() => {
+    if (!enabled) return;
     needsMeasureRef.current = true;
     measureBubbles();
-  }, [layoutKey, measureBubbles]);
+  }, [enabled, layoutKey, measureBubbles]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    if (!enabled) {
+      const bubbles = bubblesRef.current;
+      for (let i = 0; i < bubbles.length; i++) {
+        bubbles[i].el.style.transform = '';
+        bubbles[i].lastAppliedY = 0;
+        bubbles[i].lastAppliedSY = 1;
+      }
+      return;
+    }
 
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let prefersReducedMotion = reducedMotionQuery.matches;
@@ -583,7 +617,7 @@ export function IMessageScrollFeed({
       detachLenis?.();
       clearAllTransforms();
     };
-  }, [measureBubbles]);
+  }, [enabled, measureBubbles]);
 
   useEffect(() => {
     pausedRef.current = paused;
@@ -618,18 +652,23 @@ export function IMessageBubble({
 }: IMessageBubbleProps) {
   const ctx = useContext(IMessageScrollContext);
   const elRef = useRef<HTMLDivElement | null>(null);
+  const enabled = ctx?.enabled ?? false;
 
   useIsomorphicLayoutEffect(() => {
     const el = elRef.current;
-    if (!ctx || !el) return;
+    if (!ctx || !enabled || !el) return;
     return ctx.registerBubble(el);
-  }, [ctx]);
+  }, [ctx, enabled]);
 
   return (
     <div
       ref={elRef}
       className={className}
-      style={{ transform: 'translate3d(0, 0, 0)', backfaceVisibility: 'hidden' }}
+      style={
+        enabled
+          ? { transform: 'translate3d(0, 0, 0)', backfaceVisibility: 'hidden' }
+          : undefined
+      }
     >
       {children}
     </div>
